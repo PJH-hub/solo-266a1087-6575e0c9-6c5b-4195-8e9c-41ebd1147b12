@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: tftp-boot-server:1.0.0
+    image: tftp-boot-server:1.1.0
     container_name: tftp-boot-server
     # HTTP 管理/查询端口；TFTP 使用 UDP 69。
     ports:
@@ -19,8 +19,14 @@ services:
       # 单个 ACK 等待超时（秒）与最大重发次数（不含首次发送）。
       TFTP_TIMEOUT: "1.0"
       TFTP_MAX_RETRIES: "5"
-      # 硬约束：上传文件必须严格小于 16 MiB。
+      # 硬约束：引导上传文件必须严格小于 16 MiB。
       MAX_FILE_SIZE: "16777216"
+      # 诊断日志接收单：运维经 API 填写的单本接收上限天花板（最多 1 MiB）。
+      LOG_MAX_LIMIT: "1048576"
+      # 并发 WRQ 日志接收共用的暂存字节额度（只统计未落正式日志的暂存字节）。
+      LOG_STAGING_QUOTA: "8388608"
+      # WRQ 接收侧空闲超时（秒）：超时无 DATA 即清理未完成内容，原单可重传。
+      LOG_IDLE_TIMEOUT: "20"
     volumes:
       - tftp-data:/data
     restart: unless-stopped
